@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { useThree } from '@react-three/fiber';
-import { addButton, addFolder, getInspector } from '@/lib/inspector';
+import { addButton, addFolder, addRow, getInspector } from '@/lib/inspector';
 import type { ParametersGroup } from 'three/addons/inspector/tabs/Parameters.js';
 
 /**
@@ -25,6 +25,20 @@ export function useParameters(name: string, build: (group: ParametersGroup) => v
     // `build` runs once by design, so it is deliberately not a dependency.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [renderer, name]);
+}
+
+/** A single bare row pinned above the folders. `build` runs once, as in `useParameters`. */
+export function useParameterRow(build: (group: ParametersGroup) => void) {
+  const renderer = useThree((s) => s.gl);
+
+  useEffect(() => {
+    const inspector = getInspector(renderer);
+    if (!inspector) return;
+
+    return addRow(inspector, build);
+    // `build` runs once by design, so it is deliberately not a dependency.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [renderer]);
 }
 
 /** A bare button pinned below the folders. Pass a `useCallback`'d handler. */

@@ -1,12 +1,15 @@
+import { sunPosition } from '@/lib/sky';
 import { useTweakStore } from '@/stores/tweakStore';
 
+/**
+ * One light. Everything the sun misses is lit by the environment map baked in `Sky`,
+ * which is why there is no fill light here to drift out of agreement with the sky.
+ */
 export default function Light() {
-  const { color, intensity, height, upColor, downColor, fill } = useTweakStore((s) => s.light);
+  const { sunIntensity } = useTweakStore((s) => s.light);
+  const { sunColor, azimuth, elevation } = useTweakStore((s) => s.sky);
 
-  return (
-    <>
-      <hemisphereLight color={upColor} groundColor={downColor} intensity={fill} />
-      <directionalLight position={[-60, height, -40]} intensity={intensity} color={color} />
-    </>
-  );
+  const position = sunPosition(azimuth, elevation).multiplyScalar(600);
+
+  return <directionalLight position={position} intensity={sunIntensity} color={sunColor} />;
 }

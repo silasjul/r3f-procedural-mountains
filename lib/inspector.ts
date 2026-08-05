@@ -11,13 +11,17 @@ type List = {
   add: (row: Row) => void;
   remove: (row: Row) => void;
 };
-type Group = { paramList: Row & { children: Row[] } };
+type Group = { paramList: Row & { children: Row[] }; close: () => void };
 type Editor = { name: (label: string) => Editor };
 
 /** `builtinButton` is the tab's icon in the toolbar; its click handler is the real toggle. */
 type ParametersTab = { groups: unknown[]; builtinButton?: HTMLButtonElement };
 
-/** Folders sort above buttons, so the save button stays last however folders are rebuilt. */
+/**
+ * Folders sort between the bare rows above them and the save button below, so all three
+ * hold their places however often the folders are rebuilt.
+ */
+const ROW = -100;
 const FOLDER = 0;
 const BUTTON = 100;
 
@@ -74,13 +78,35 @@ export function addFolder(
 }
 
 /**
- * A bare button pinned below every folder. The addon only builds rows inside groups,
- * so the row is reparented onto the tab's root list and the empty header is dropped.
+ * Collapses a folder. Call it once its rows exist — the addon only grows a toggler after
+ * a group has children, so closing an empty one leaves nothing to reopen it with.
+ *
+ * `ParametersGroup.close()` is absent from @types/three.
  */
-export function addButton(inspector: Inspector, label: string, onClick: () => void) {
-  const group = inspector.createParameters(label);
-  (group.add({ action: onClick }, 'action') as unknown as Editor).name(label);
+export function closeFolder(group: ParametersGroup) {
+  (group as unknown as Group).close();
+}
 
+/**
+ * A folder inside a folder, collapsed — a nested folder is a drawer you open when you
+ * want it, not a list you read.
+ */
+export function subFolder(
+  group: ParametersGroup,
+  name: string,
+  build: (folder: ParametersGroup) => void
+) {
+  const folder = group.addFolder(name);
+  build(folder);
+
+  closeFolder(folder);
+}
+
+/**
+ * The addon only builds rows inside groups, so a row that belongs outside one is
+ * reparented onto the tab's root list and its empty header dropped.
+ */
+function hoistRow(inspector: Inspector, group: ParametersGroup, order: number) {
   const { paramList } = group as unknown as Group;
   const list = paramList.parent;
   const row = paramList.children[0];
@@ -92,9 +118,25 @@ export function addButton(inspector: Inspector, label: string, onClick: () => vo
   list.add(row);
   list.remove(paramList);
   row.domElement.classList.remove('header-wrapper');
-  sortRoot(list, row, BUTTON);
+  sortRoot(list, row, order);
 
   return () => row.parent?.remove(row);
+}
+
+/** A single bare row pinned above every folder. The group's name never shows. */
+export function addRow(inspector: Inspector, build: (group: ParametersGroup) => void) {
+  const group = inspector.createParameters('row');
+  build(group);
+
+  return hoistRow(inspector, group, ROW);
+}
+
+/** A bare button pinned below every folder. */
+export function addButton(inspector: Inspector, label: string, onClick: () => void) {
+  const group = inspector.createParameters(label);
+  (group.add({ action: onClick }, 'action') as unknown as Editor).name(label);
+
+  return hoistRow(inspector, group, BUTTON);
 }
 
 /** Colour rows hand back a packed int whatever you passed in. */

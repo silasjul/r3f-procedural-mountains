@@ -42,3 +42,12 @@ export async function createWebGPURenderer(props: GLDefaults) {
 
   return renderer;
 }
+
+/**
+ * R3F types `state.gl` as the WebGL renderer whatever the Canvas is actually given, and
+ * anything reaching for the node pipeline needs the real one. The cast lives here so it
+ * stays next to the call that creates it.
+ */
+export function asWebGPURenderer(renderer: object) {
+  return renderer as unknown as THREE.WebGPURenderer;
+}

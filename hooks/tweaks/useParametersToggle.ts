@@ -16,7 +16,7 @@ type Options = {
  *
  * Call this *after* the folder hooks, so the panel exists by the time `open` is applied.
  */
-export function useParametersToggle({ shortcut = 'h', open = false }: Options = {}) {
+export function useParametersToggle({ shortcut = 'h', open = true }: Options = {}) {
   const renderer = useThree((s) => s.gl);
 
   useEffect(() => {
