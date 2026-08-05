@@ -21,7 +21,7 @@ export const viewport: Viewport = {
 };
 
 export const metadata: Metadata = {
-  title: "Procedural Terrain",
+  title: "Mountains",
 };
 
 export default function RootLayout({
