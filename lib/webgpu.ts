@@ -24,19 +24,18 @@ export async function createWebGPURenderer(props: GLDefaults) {
 
   // Must be assigned before init(): the renderer only mounts the inspector's DOM
   // from inside its own init(), and that promise is memoised.
-  if (process.env.NODE_ENV === 'development') {
-    const { Inspector } = await import('three/addons/inspector/Inspector.js');
-    const inspector = new Inspector();
+  const { Inspector } = await import('three/addons/inspector/Inspector.js');
+  const inspector = new Inspector();
 
-    // The panel mounts as a sibling of the canvas inside R3F's event container, so
-    // without this every drag inside it also reaches the scene. The panel's own
-    // drag handlers sit on inner elements and still run first.
-    for (const type of ['pointerdown', 'pointermove', 'pointerup', 'wheel', 'contextmenu']) {
-      inspector.domElement.addEventListener(type, (e) => e.stopPropagation());
-    }
-
-    renderer.inspector = inspector;
+  // The panel mounts as a sibling of the canvas inside R3F's event container, so
+  // without this every drag inside it also reaches the scene. The panel's own
+  // drag handlers sit on inner elements and still run first.
+  for (const type of ['pointerdown', 'pointermove', 'pointerup', 'wheel', 'contextmenu']) {
+    inspector.domElement.addEventListener(type, (e) => e.stopPropagation());
   }
+
+  renderer.inspector = inspector;
+  
 
   await renderer.init();
 

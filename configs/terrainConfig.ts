@@ -1,6 +1,6 @@
 /** One per technique, in the order they build on each other. */
 export type TerrainTechnique =
-  | 'valueNoise'
+  | 'simpleNoise'
   | 'fbm'
   | 'ridged'
   | 'voronoi'

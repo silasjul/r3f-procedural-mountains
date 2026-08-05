@@ -1,9 +1,9 @@
 import FbmTerrain from '@/components/terrains/FbmTerrain';
 import RidgedFbmTerrain from '@/components/terrains/RidgedFbmTerrain';
 import RidgedTerrain from '@/components/terrains/RidgedTerrain';
+import SimpleNoiseTerrain from '@/components/terrains/SimpleNoiseTerrain';
 import TerracedTerrain from '@/components/terrains/TerracedTerrain';
 import TerracedWeatheredTerrain from '@/components/terrains/TerracedWeatheredTerrain';
-import ValueNoiseTerrain from '@/components/terrains/ValueNoiseTerrain';
 import VoronoiFbmTerrain from '@/components/terrains/VoronoiFbmTerrain';
 import VoronoiTerrain from '@/components/terrains/VoronoiTerrain';
 import WeatheredTerrain from '@/components/terrains/WeatheredTerrain';
@@ -17,8 +17,8 @@ export default function Terrain() {
   const { technique } = useTweakStore((s) => s.terrain);
 
   switch (technique) {
-    case 'valueNoise':
-      return <ValueNoiseTerrain />;
+    case 'simpleNoise':
+      return <SimpleNoiseTerrain />;
     case 'fbm':
       return <FbmTerrain />;
     case 'ridged':

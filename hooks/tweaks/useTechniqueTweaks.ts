@@ -4,7 +4,7 @@ import { useTweakStore } from '@/stores/tweakStore';
 
 /** Numbered the way the techniques build on each other, so the list reads as a progression. */
 const TECHNIQUES = {
-  '1 · value noise': 'valueNoise',
+  '1 · simple noise': 'simpleNoise',
   '2 · fBM': 'fbm',
   '3 · ridged noise': 'ridged',
   '4 · voronoi noise': 'voronoi',
